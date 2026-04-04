@@ -2,15 +2,19 @@
 
 A modern, high-performance, enterprise-grade Kanban board built with React. This project replicates and extends the core functionalities of industry-leading tools like Jira and Trello, offering customizable pipelines, advanced drag-and-drop, and comprehensive deal tracking.
 
+## 📸 Preview
+
+![Kanban Board Preview](./public/board-preview.png)
+
 ## ✨ Features
 
-- **Advanced Drag & Drop:** Powered by `@dnd-kit`. Supports smooth reordering within the same column and seamless transitions between different pipeline stages.
-- **Customizable Pipelines:** Create entirely new workflows, define your own stages (columns), and switch between different pipelines instantly.
-- **WIP Limits (Work In Progress):** Set maximum task limits per column with dynamic visual warnings when limits are exceeded to prevent bottlenecks.
-- **Comprehensive Deal Tracking:** Track task titles, descriptions, assignees, deal values ($), expected close dates, priority levels, and custom tags.
-- **Smart Filtering & Sorting:** Filter the board by high priority or assigned tasks. Sort deals by expected close date or highest deal value.
-- **Financial Summaries:** Automatically calculates and displays the total deal value for every stage in your pipeline.
-- **High Performance:** Memoized components and optimized state updates ensure buttery-smooth drag-and-drop, even with a heavily populated board.
+* **Advanced Drag & Drop:** Smooth reordering and seamless transitions between pipeline stages powered by `@dnd-kit`.
+* **Enterprise Search:** Real-time global search across task titles, descriptions, and companies to instantly find deals.
+* **Smart Multi-Select Filtering:** Stack multiple filters (e.g., "Assigned to me" AND "High Priority") with accurate active-state tracking.
+* **Dynamic Pipeline Switcher:** Instantly navigate between different custom workflows and boards via a unified dropdown.
+* **WIP Limits (Work In Progress):** Set maximum task limits per column with dynamic visual warnings to prevent bottlenecks.
+* **Comprehensive Deal Tracking:** Track task titles, deep descriptions, company names, contact emails, deal values ($), expected close dates, priority levels, and custom tags.
+* **Financial Summaries:** Automatically calculates and displays the total deal value for every stage in your pipeline.
 
 ## 🛠️ Tech Stack
 
@@ -27,7 +31,7 @@ A modern, high-performance, enterprise-grade Kanban board built with React. This
 
 1. Clone the repository:
    ```bash
-   git clone [https://github.com/rupeshpatil27/react-kanban-board.git](https://github.com/rupeshpatil27/react-kanban-board.git)
+   git clone https://github.com/rupeshpatil27/react-kanban-board.git
    ```
 2. Navigate to the project directory:
 
