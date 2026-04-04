@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import { useDroppable } from "@dnd-kit/core";
 import {
   SortableContext,
@@ -17,9 +17,7 @@ export function KanbanColumn({
   column: Column;
   tasks: Task[];
 }) {
-  const { addTask, activePipelineId } = useCRMStore();
-  const [addingTask, setAddingTask] = useState(false);
-  const [newTaskTitle, setNewTaskTitle] = useState("");
+  const { setTaskFormOpen } = useCRMStore();
 
   const { setNodeRef } = useDroppable({
     id: column.id,
@@ -32,28 +30,6 @@ export function KanbanColumn({
     0,
   );
   const isOverWipLimit = column.wipLimit && tasks.length > column.wipLimit;
-
-  const handleAddTask = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (newTaskTitle.trim()) {
-      addTask({
-        pipelineId: activePipelineId,
-        columnId: column.id,
-        title: newTaskTitle,
-        description: "",
-        tags: [],
-        dueDate: new Date().toISOString().split("T")[0],
-        assignees: [],
-        commentsCount: 0,
-        attachmentsCount: 0,
-        subtasks: { total: 0, completed: 0 },
-        dealValue: 0,
-        priority: "medium",
-      });
-      setNewTaskTitle("");
-      setAddingTask(false);
-    }
-  };
 
   return (
     <div
@@ -99,43 +75,12 @@ export function KanbanColumn({
           ))}
         </SortableContext>
 
-        {addingTask ? (
-          <form
-            onSubmit={handleAddTask}
-            className="mt-2 bg-white p-3 rounded-xl border border-purple-300 shadow-sm"
-          >
-            <input
-              autoFocus
-              type="text"
-              placeholder="What needs to be done?"
-              value={newTaskTitle}
-              onChange={(e) => setNewTaskTitle(e.target.value)}
-              className="w-full text-sm outline-none bg-transparent mb-3"
-            />
-            <div className="flex gap-2">
-              <button
-                type="submit"
-                className="text-xs bg-purple-600 text-white px-3 py-1.5 rounded-md hover:bg-purple-700 font-medium"
-              >
-                Add
-              </button>
-              <button
-                type="button"
-                onClick={() => setAddingTask(false)}
-                className="text-xs text-slate-500 hover:text-slate-800 px-2 py-1.5 font-medium"
-              >
-                Cancel
-              </button>
-            </div>
-          </form>
-        ) : (
-          <button
-            onClick={() => setAddingTask(true)}
-            className="flex items-center gap-2 text-sm text-slate-500 hover:text-purple-700 hover:bg-purple-50 p-2 rounded-lg transition-colors font-medium mt-1"
-          >
-            <Plus size={16} /> Add a card
-          </button>
-        )}
+        <button
+          onClick={() => setTaskFormOpen(true, undefined, column.id)}
+          className="flex items-center gap-2 text-sm text-slate-500 hover:text-purple-700 hover:bg-purple-50 p-2 rounded-lg transition-colors font-medium mt-1"
+        >
+          <Plus size={16} /> Add a card
+        </button>
       </div>
     </div>
   );

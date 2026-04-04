@@ -20,9 +20,7 @@ const tagStyles = {
   info: "bg-blue-50 text-blue-600",
 };
 
-// 1. Wrap the entire component in React.memo() for high-performance drag-and-drop
 export const TaskCard = memo(function TaskCard({ task }: { task: Task }) {
-  // 2. Bring in the form open function to allow editing
   const { setTaskFormOpen } = useCRMStore();
 
   const {
@@ -68,7 +66,6 @@ export const TaskCard = memo(function TaskCard({ task }: { task: Task }) {
           {task.title}
         </h3>
 
-        {/* EDIT BUTTON FIX: Stop propagation so dnd-kit doesn't steal the click */}
         <button
           onClick={(e) => {
             e.stopPropagation();
@@ -81,7 +78,6 @@ export const TaskCard = memo(function TaskCard({ task }: { task: Task }) {
         </button>
       </div>
 
-      {/* --- CRM SPECIFIC DATA --- */}
       {(task.company || task.dealValue) && (
         <div className="flex items-center justify-between mt-1 mb-2">
           {task.company && (
@@ -102,7 +98,6 @@ export const TaskCard = memo(function TaskCard({ task }: { task: Task }) {
         {task.description}
       </p>
 
-      {/* --- TAGS --- */}
       {task.tags?.length > 0 && (
         <div className="flex gap-2 flex-wrap mb-4">
           {task.tags.map((tag) => (
@@ -117,7 +112,6 @@ export const TaskCard = memo(function TaskCard({ task }: { task: Task }) {
         </div>
       )}
 
-      {/* --- DUE DATE & SUBTASKS --- */}
       <div className="flex justify-between items-center text-xs text-slate-500 mb-4 border-b border-slate-100 pb-3">
         <div className="flex items-center gap-1.5 font-medium truncate pr-2">
           <Calendar size={14} className="text-slate-400 shrink-0" />
@@ -130,8 +124,6 @@ export const TaskCard = memo(function TaskCard({ task }: { task: Task }) {
           </div>
         )}
       </div>
-
-      {/* --- FOOTER: ASSIGNEES & ENGAGEMENT --- */}
       <div className="flex justify-between items-center">
         <div className="flex -space-x-2">
           {task.assignees?.map((assignee) => (

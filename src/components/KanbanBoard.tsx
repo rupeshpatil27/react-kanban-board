@@ -1,5 +1,3 @@
-"use client";
-
 import { useMemo, useState, useEffect } from "react";
 import {
   DndContext,
@@ -23,11 +21,20 @@ import { TaskCard } from "./TaskCard";
 import { PipelineModal, TaskModal } from "./Forms";
 import { BoardHeader } from "./BoardHeader";
 import { Button } from "./ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./ui/select";
 
 export function KanbanBoard() {
   const {
     pipelines,
     activePipelineId,
+    setActivePipelineId,
     tasks,
     moveTask,
     reorderTasks,
@@ -36,6 +43,8 @@ export function KanbanBoard() {
     setPipelineFormOpen,
     filters,
     sortBy,
+    groupBy,
+    searchQuery,
   } = useCRMStore();
 
   const [activeTask, setActiveTask] = useState<Task | null>(null);
@@ -47,6 +56,17 @@ export function KanbanBoard() {
 
   const processedTasks = useMemo(() => {
     let result = tasks.filter((t) => t.pipelineId === activePipelineId);
+
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      result = result.filter(
+        (t) =>
+          t.title.toLowerCase().includes(q) ||
+          t.company?.toLowerCase().includes(q) ||
+          t.description?.toLowerCase().includes(q),
+      );
+    }
+
     if (filters.priority)
       result = result.filter((t) => t.priority === filters.priority);
     if (filters.assignedToMe)
@@ -59,8 +79,15 @@ export function KanbanBoard() {
         (a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime(),
       );
 
+    if (groupBy === "priority") {
+      const priorityWeight = { high: 3, medium: 2, low: 1 };
+      result.sort(
+        (a, b) => priorityWeight[b.priority] - priorityWeight[a.priority],
+      );
+    }
+
     return result;
-  }, [tasks, activePipelineId, filters, sortBy]);
+  }, [tasks, activePipelineId, filters, sortBy, groupBy, searchQuery]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -70,30 +97,24 @@ export function KanbanBoard() {
   );
 
   const onDragStart = (event: DragStartEvent) => {
-    if (event.active.data.current?.type === "Task") {
+    if (event.active.data.current?.type === "Task")
       setActiveTask(event.active.data.current.task);
-    }
   };
 
   const onDragOver = (event: DragOverEvent) => {
     const { active, over } = event;
     if (!over) return;
-
     const isActiveTask = active.data.current?.type === "Task";
     const isOverTask = over.data.current?.type === "Task";
     const isOverColumn = over.data.current?.type === "Column";
-
     if (!isActiveTask) return;
 
-    // Moving a Task over another Task in a DIFFERENT column
     if (
       isOverTask &&
       active.data.current?.task.columnId !== over.data.current?.task.columnId
     ) {
       moveTask(active.id as string, over.data.current?.task.columnId);
-    }
-    // Moving a Task over an empty area of a DIFFERENT Column
-    else if (isOverColumn && active.data.current?.task.columnId !== over.id) {
+    } else if (isOverColumn && active.data.current?.task.columnId !== over.id) {
       moveTask(active.id as string, over.id as string);
     }
   };
@@ -102,8 +123,6 @@ export function KanbanBoard() {
     setActiveTask(null);
     const { active, over } = event;
     if (!over) return;
-
-    // If dropped over a task in the same column, reorder them visually in state
     if (active.id !== over.id && over.data.current?.type === "Task") {
       reorderTasks(active.id as string, over.id as string);
     }
@@ -118,11 +137,26 @@ export function KanbanBoard() {
           <div className="w-10 h-10 bg-purple-100 text-purple-700 rounded-xl flex items-center justify-center shadow-inner shrink-0">
             <LayoutTemplate size={20} />
           </div>
-          <div className="min-w-0">
-            <h1 className="text-lg md:text-xl font-extrabold text-slate-900 tracking-tight leading-none mb-1 truncate">
-              {activePipeline.name}
-            </h1>
-            <p className="text-xs font-medium text-slate-500 truncate">
+
+          <div className="min-w-0 flex-1">
+            <Select
+              value={activePipelineId}
+              onValueChange={setActivePipelineId}
+            >
+              <SelectTrigger className="border-0 shadow-none p-0 h-auto font-extrabold text-lg md:text-xl text-slate-900 tracking-tight leading-none focus:ring-0 w-fit gap-2">
+                <SelectValue placeholder="Select Pipeline" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {pipelines.map((p) => (
+                    <SelectItem key={p.id} value={p.id} className="font-medium">
+                      {p.name}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+            <p className="text-xs font-medium text-slate-500 truncate mt-1">
               Manage and track your deals
             </p>
           </div>

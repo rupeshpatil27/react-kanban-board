@@ -98,6 +98,7 @@ export function TaskModal() {
     isTaskFormOpen,
     setTaskFormOpen,
     editingTaskId,
+    defaultColumnId,
     tasks,
     addTask,
     updateTask,
@@ -107,38 +108,56 @@ export function TaskModal() {
 
   const [formData, setFormData] = useState<Partial<Task>>({
     title: "",
+    description: "",
     company: "",
+    contact: "",
+    tags: [],
     dealValue: 0,
     priority: "medium",
     dueDate: "",
     columnId: "",
   });
+  const [tagInput, setTagInput] = useState("");
 
   const activePipeline = pipelines.find((p) => p.id === activePipelineId);
 
   useEffect(() => {
     if (editingTaskId) {
       const taskToEdit = tasks.find((t) => t.id === editingTaskId);
-      if (taskToEdit) setFormData(taskToEdit);
+      if (taskToEdit) {
+        setFormData(taskToEdit);
+        setTagInput(taskToEdit.tags.map((t) => t.label).join(", "));
+      }
     } else {
       setFormData({
         title: "",
+        description: "",
         company: "",
+        contact: "",
+        tags: [],
         dealValue: 0,
         priority: "medium",
         dueDate: new Date().toISOString().split("T")[0],
-        columnId: activePipeline?.columns[0]?.id || "",
+        columnId: defaultColumnId || activePipeline?.columns[0]?.id || "",
       });
+      setTagInput("");
     }
-  }, [editingTaskId, isTaskFormOpen, tasks, activePipeline]);
+  }, [editingTaskId, isTaskFormOpen, defaultColumnId, tasks, activePipeline]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.title || !formData.columnId) return;
 
+    const newTags = tagInput
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean)
+      .map((label) => ({ label, type: "info" as const }));
+
     if (editingTaskId) {
       updateTask(editingTaskId, {
         ...formData,
+        tags: newTags,
         dealValue: Number(formData.dealValue) || 0,
       });
     } else {
@@ -147,13 +166,16 @@ export function TaskModal() {
         columnId: formData.columnId,
         title: formData.title,
         description: formData.description || "",
-        tags: formData.tags || [],
+        tags: newTags,
         dueDate: formData.dueDate || new Date().toISOString().split("T")[0],
-        assignees: [],
+        assignees: [
+          { id: "u1", name: "Me", avatarUrl: "https://i.pravatar.cc/150?u=1" },
+        ],
         commentsCount: 0,
         attachmentsCount: 0,
         subtasks: { total: 0, completed: 0 },
         company: formData.company,
+        contact: formData.contact,
         dealValue: Number(formData.dealValue) || 0,
         priority: (formData.priority as Priority) || "medium",
       });
@@ -165,13 +187,13 @@ export function TaskModal() {
 
   return (
     <Dialog open={isTaskFormOpen} onOpenChange={setTaskFormOpen} modal={false}>
-      <DialogContent className="sm:max-w-125 p-0 overflow-hidden border-0 shadow-2xl rounded-2xl">
-        <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/50">
+      <DialogContent className="sm:max-w-150 p-0 overflow-hidden border-0 shadow-2xl rounded-2xl max-h-[90vh] overflow-y-auto custom-scrollbar">
+        <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/50 sticky top-0 z-10">
           <DialogTitle className="text-lg font-bold text-slate-800">
             {editingTaskId ? "Edit Deal" : "Create New Deal"}
           </DialogTitle>
         </div>
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="p-6 space-y-5">
           <div className="flex flex-col gap-2">
             <Label htmlFor="title">Task Title</Label>
             <Input
@@ -185,6 +207,21 @@ export function TaskModal() {
               placeholder="e.g. Enterprise License"
             />
           </div>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="description">Description</Label>
+            <textarea
+              id="description"
+              rows={3}
+              value={formData.description}
+              onChange={(e) =>
+                setFormData({ ...formData, description: e.target.value })
+              }
+              placeholder="Add more details about this deal..."
+              className="w-full rounded-md border border-slate-200 bg-transparent px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-purple-500"
+            />
+          </div>
+
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-2">
               <Label htmlFor="company">Company</Label>
@@ -197,6 +234,21 @@ export function TaskModal() {
                 placeholder="Acme Corp"
               />
             </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="contact">Contact Email</Label>
+              <Input
+                id="contact"
+                type="email"
+                value={formData.contact}
+                onChange={(e) =>
+                  setFormData({ ...formData, contact: e.target.value })
+                }
+                placeholder="client@company.com"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-2">
               <Label htmlFor="value">Deal Value ($)</Label>
               <Input
@@ -212,7 +264,17 @@ export function TaskModal() {
                 placeholder="50000"
               />
             </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="tags">Tags (comma separated)</Label>
+              <Input
+                id="tags"
+                value={tagInput}
+                onChange={(e) => setTagInput(e.target.value)}
+                placeholder="Enterprise, B2B"
+              />
+            </div>
           </div>
+
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-2">
               <Label className="text-slate-700 font-medium text-sm">
@@ -224,7 +286,7 @@ export function TaskModal() {
                   setFormData({ ...formData, priority: value })
                 }
               >
-                <SelectTrigger className="w-full max-w-xs">
+                <SelectTrigger className="w-full">
                   <SelectValue placeholder="Select a priority" />
                 </SelectTrigger>
                 <SelectContent>
@@ -249,6 +311,7 @@ export function TaskModal() {
               />
             </div>
           </div>
+
           <div className="flex flex-col gap-2">
             <Label className="text-slate-700 font-medium text-sm">
               Pipeline Stage
@@ -274,7 +337,8 @@ export function TaskModal() {
               </SelectContent>
             </Select>
           </div>
-          <div className="pt-4 flex justify-end gap-3 border-t border-slate-100 mt-6">
+
+          <div className="pt-4 flex justify-end gap-3 border-t border-slate-100 mt-6 sticky bottom-0 bg-white">
             <Button
               type="button"
               variant="ghost"

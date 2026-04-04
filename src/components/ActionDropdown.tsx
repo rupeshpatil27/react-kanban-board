@@ -1,4 +1,4 @@
-import { ElementType } from "react";
+import { type ElementType } from "react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -7,6 +7,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Check } from "lucide-react";
 
 interface DropdownItem {
   label: string;
@@ -14,6 +15,7 @@ interface DropdownItem {
   onClick?: () => void;
   isDestructive?: boolean;
   hasSeparatorAbove?: boolean;
+  isActive?: boolean;
 }
 
 interface ActionDropdownProps {
@@ -49,26 +51,25 @@ export function ActionDropdown({
         align="end"
         className="w-56 p-2 rounded-xl animate-in fade-in-80 zoom-in-95 duration-200"
       >
-        {items.map((item, index) => (
+        {items.map((item) => (
           <div key={item.label}>
             {item.hasSeparatorAbove && (
               <DropdownMenuSeparator className="my-1 bg-slate-100" />
             )}
             <DropdownMenuItem
               onClick={item.onClick}
-              className={`cursor-pointer flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
-                item.isDestructive
-                  ? "focus:bg-red-50 text-red-600"
-                  : "focus:bg-purple-50 focus:text-purple-700"
-              }`}
+              className={`cursor-pointer flex justify-between items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors ${item.isDestructive ? "focus:bg-red-50 text-red-600" : "focus:bg-purple-50 focus:text-purple-700"}`}
             >
-              <item.icon
-                size={15}
-                className={
-                  item.isDestructive ? "text-red-500" : "text-slate-400"
-                }
-              />
-              {item.label}
+              <div className="flex items-center gap-3">
+                <item.icon
+                  size={15}
+                  className={
+                    item.isDestructive ? "text-red-500" : "text-slate-400"
+                  }
+                />
+                {item.label}
+              </div>
+              {item.isActive && <Check size={14} className="text-purple-600" />}
             </DropdownMenuItem>
           </div>
         ))}

@@ -50,18 +50,21 @@ interface CRMState {
   isPipelineFormOpen: boolean;
   isTaskFormOpen: boolean;
   editingTaskId: string | null;
+  defaultColumnId?: string;
+  searchQuery: string;
   filters: FilterState;
   sortBy: "date" | "value" | null;
-  groupBy: "status" | null;
+  groupBy: "priority" | "status" | null;
 
   setCurrentView: (view: ViewType) => void;
+  setActivePipelineId: (id: string) => void;
   setPipelineFormOpen: (open: boolean) => void;
-  setTaskFormOpen: (open: boolean, taskId?: string) => void;
+  setTaskFormOpen: (open: boolean, taskId?: string, columnId?: string) => void;
+  setSearchQuery: (query: string) => void;
   setFilters: (filters: Partial<FilterState>) => void;
   setSortBy: (sort: "date" | "value" | null) => void;
-  setGroupBy: (group: "status" | null) => void;
+  setGroupBy: (group: "priority" | "status" | null) => void;
 
-  // Mutations
   moveTask: (taskId: string, toColumnId: string) => void;
   reorderTasks: (activeId: string, overId: string) => void;
   addTask: (task: Omit<Task, "id">) => void;
@@ -87,6 +90,15 @@ const initialPipelines: Pipeline[] = [
       { id: "won", title: "Closed Won", colorMarker: "bg-green-500" },
     ],
   },
+  {
+    id: "p2",
+    name: "Customer Onboarding",
+    columns: [
+      { id: "kickoff", title: "Kickoff", colorMarker: "bg-blue-500" },
+      { id: "integration", title: "Integration", colorMarker: "bg-purple-500" },
+      { id: "live", title: "Go Live", colorMarker: "bg-green-500" },
+    ],
+  },
 ];
 
 const initialTasks: Task[] = [
@@ -95,6 +107,7 @@ const initialTasks: Task[] = [
     title: "Acme Corp Software License",
     description: "Enterprise tier upgrade for 500 seats.",
     company: "Acme Corp",
+    contact: "john@acme.com",
     dealValue: 45000,
     priority: "high",
     dueDate: "2026-04-15",
@@ -113,6 +126,7 @@ const initialTasks: Task[] = [
     title: "Stark Industries API Integration",
     description: "Custom API endpoints for their internal dashboard.",
     company: "Stark Ind.",
+    contact: "tony@stark.com",
     dealValue: 125000,
     priority: "high",
     dueDate: "2026-03-30",
@@ -134,14 +148,22 @@ export const useCRMStore = create<CRMState>((set, get) => ({
   isPipelineFormOpen: false,
   isTaskFormOpen: false,
   editingTaskId: null,
+  defaultColumnId: undefined,
+  searchQuery: "",
   filters: { priority: null, assignedToMe: false },
   sortBy: null,
   groupBy: null,
 
   setCurrentView: (view) => set({ currentView: view }),
+  setActivePipelineId: (id) => set({ activePipelineId: id }),
   setPipelineFormOpen: (open) => set({ isPipelineFormOpen: open }),
-  setTaskFormOpen: (open, taskId) =>
-    set({ isTaskFormOpen: open, editingTaskId: taskId || null }),
+  setTaskFormOpen: (open, taskId, columnId) =>
+    set({
+      isTaskFormOpen: open,
+      editingTaskId: taskId || null,
+      defaultColumnId: columnId,
+    }),
+  setSearchQuery: (query) => set({ searchQuery: query }),
   setFilters: (newFilters) =>
     set((state) => ({ filters: { ...state.filters, ...newFilters } })),
   setSortBy: (sort) => set({ sortBy: sort }),
